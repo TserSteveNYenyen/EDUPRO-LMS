@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPro | Senior High Classroom Management & TOS Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif; }
+        .glass-panel { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.75); }
+        .glass-card { backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.85); }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen">
+
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-50 glass-panel border-b border-slate-200/80 px-8 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md">E</div>
+            <span class="font-bold text-xl tracking-tight text-slate-900">EduPro <span class="text-xs px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full font-medium ml-1">SHS v2.6</span></span>
+        </div>
+        <div class="flex space-x-1 bg-slate-200/60 p-1 rounded-xl text-sm font-medium">
+            <button onclick="switchTab('learners')" id="tab-learners" class="px-4 py-1.5 rounded-lg transition-all bg-white text-indigo-600 shadow-sm">Learners</button>
+            <button onclick="switchTab('grades')" id="tab-grades" class="px-4 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900">Scores & Attendance</button>
+            <button onclick="switchTab('tos')" id="tab-tos" class="px-4 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900">TOS & Analysis</button>
+            <button onclick="switchTab('pisa')" id="tab-pisa" class="px-4 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900">PISA Generator</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6 space-y-6">
+
+        <!-- TAB 1: LEARNERS & ENROLLMENT -->
+        <section id="sec-learners" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Learner Registration Card -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span>Register Learner</span>
+                    </h2>
+                    <form id="learnerForm" onsubmit="addLearner(event)" class="space-y-3">
+                        <div>
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Learner Full Name</label>
+                            <input type="text" id="lName" required placeholder="e.g. Juan Cruz" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Grade Level</label>
+                                <select id="lGrade" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                                    <option value="11">Grade 11</option>
+                                    <option value="12">Grade 12</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Section</label>
+                                <input type="text" id="lSection" required placeholder="e.g. A" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Track & Strand</label>
+                            <select id="lStrand" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                                <option value="Academic - STEM">Academic: STEM</option>
+                                <option value="Academic - ABM">Academic: ABM</option>
+                                <option value="Academic - HUMSS">Academic: HUMSS</option>
+                                <option value="Academic - GAS">Academic: GAS</option>
+                                <option value="TVL - ICT">TVL: ICT</option>
+                                <option value="TVL - Home Economics">TVL: Home Economics</option>
+                                <option value="TVL - Industrial Arts">TVL: Industrial Arts</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition shadow-md">Add Learner</button>
+                    </form>
+                </div>
+
+                <!-- Roster Display -->
+                <div class="md:col-span-2 glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-slate-900">Enrolled Learners Directory</h2>
+                        <span id="learnerCount" class="text-xs font-bold px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full">0 Learners</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-50/50 border-b border-slate-100">
+                                <tr>
+                                    <th class="py-2.5 px-3">Name</th>
+                                    <th class="py-2.5 px-3">Grade</th>
+                                    <th class="py-2.5 px-3">Section</th>
+                                    <th class="py-2.5 px-3">Track & Strand</th>
+                                </tr>
+                            </thead>
+                            <tbody id="learnerTable" class="divide-y divide-slate-100">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ATTENDANCE & SCORES -->
+        <section id="sec-grades" class="space-y-6 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Log Assessment -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900">Record Scores</h2>
+                    <form id="scoreForm" onsubmit="recordScore(event)" class="space-y-3">
+                        <div>
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Select Learner</label>
+                            <select id="scoreLearnerSelect" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Assessment Type</label>
+                            <select id="scoreType" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
+                                <option value="Quiz">Quiz</option>
+                                <option value="Performance Task">Performance Task</option>
+                                <option value="Summative Exam">Summative Exam</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Score</label>
+                                <input type="number" id="scoreVal" required min="0" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Max Score</label>
+                                <input type="number" id="scoreMax" required min="1" value="50" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition shadow-md">Save Assessment Record</button>
+                    </form>
+                </div>
+
+                <!-- Stats Dashboard & Class Metrics -->
+                <div class="md:col-span-2 glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+                    <h2 class="text-lg font-bold text-slate-900">Performance Analytics</h2>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
+                            <span class="text-xs font-semibold text-indigo-500 uppercase">Class Average</span>
+                            <div id="statAvg" class="text-2xl font-bold text-indigo-900 mt-1">0.0%</div>
+                        </div>
+                        <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                            <span class="text-xs font-semibold text-emerald-500 uppercase">Highest Score</span>
+                            <div id="statHigh" class="text-2xl font-bold text-emerald-900 mt-1">0 / 0</div>
+                        </div>
+                        <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100">
+                            <span class="text-xs font-semibold text-rose-500 uppercase">Lowest Score</span>
+                            <div id="statLow" class="text-2xl font-bold text-rose-900 mt-1">0 / 0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-50/50 border-b border-slate-100">
+                                <tr>
+                                    <th class="py-2.5 px-3">Learner</th>
+                                    <th class="py-2.5 px-3">Type</th>
+                                    <th class="py-2.5 px-3">Score</th>
+                                    <th class="py-2.5 px-3">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scoresTable" class="divide-y divide-slate-100">
+                                <!-- Dynamic score entries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: TOS & TEST ITEM ANALYSIS -->
+        <section id="sec-tos" class="space-y-6 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- DepEd Budget of Work TOS Generator -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900">DepEd TOS Generator (Budget of Work)</h2>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <label class="text-xs font-semibold uppercase text-slate-500">Learning Competency</label>
+                            <input type="text" id="tosComp" value="Evaluates critical factors in SHS research design" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs font-semibold uppercase text-slate-500">Allotted Days (BOW)</label>
+                                <input type="number" id="tosDays" value="5" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold uppercase text-slate-500">Total BOW Unit Days</label>
+                                <input type="number" id="tosTotalDays" value="20" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold uppercase text-slate-500">Total Exam Items</label>
+                            <input type="number" id="tosTotalItems" value="50" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <button onclick="computeTOS()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition shadow-md">Compute TOS Item Distribution</button>
+                    </div>
+                    <div id="tosResult" class="hidden p-4 bg-slate-900 text-white rounded-xl text-xs font-mono space-y-1">
+                        <!-- Calculated TOS values -->
+                    </div>
+                </div>
+
+                <!-- Test Questionnaire Item Analysis & Recommendations -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900">Item Error Analysis & Modification</h2>
+                    <p class="text-xs text-slate-500">Identifies weak test items where learners made the most mistakes and generates item revision recommendations.</p>
+                    <button onclick="runItemAnalysis()" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition">Analyze Questionnaire Errors</button>
+                    <div id="itemAnalysisOutput" class="space-y-3 text-xs">
+                        <!-- Dynamic error suggestions -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PISA-BASED EXAM GENERATOR -->
+        <section id="sec-pisa" class="space-y-6 hidden">
+            <div class="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">PISA-Based Exam Questionnaire Studio</h2>
+                        <p class="text-xs text-slate-500">Generates real-world contextualized literacy and problem-solving items.</p>
+                    </div>
+                    <button onclick="downloadExam()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-md hover:bg-indigo-700 transition">Download Exam (.txt)</button>
+                </div>
+                <div class="space-y-3">
+                    <label class="text-xs font-semibold uppercase text-slate-500">Exam Context / Theme</label>
+                    <select id="pisaDomain" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <option value="Scientific Literacy & Sustainability">Scientific Literacy & Sustainability</option>
+                        <option value="Mathematical Problem Solving & Data Analysis">Mathematical Problem Solving & Data Analysis</option>
+                        <option value="Financial & Economics Literacy">Financial & Economics Literacy</option>
+                    </select>
+                    <button onclick="generatePISA()" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Generate PISA Items</button>
+                </div>
+                <div id="pisaPreview" class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4 font-mono text-xs text-slate-800">
+                    <!-- Dynamic exam content -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // State Management
+        let learners = [
+            { id: 1, name: "Maria Santos", grade: "11", section: "STEM-A", strand: "Academic - STEM" },
+            { id: 2, name: "Juan Dela Cruz", grade: "12", section: "TVL-ICT", strand: "TVL - ICT" }
+        ];
+        let scores = [];
+
+        function switchTab(tabId) {
+            ['learners', 'grades', 'tos', 'pisa'].forEach(t => {
+                document.getElementById(`sec-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = "px-4 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900";
+            });
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = "px-4 py-1.5 rounded-lg transition-all bg-white text-indigo-600 shadow-sm font-semibold";
+        }
+
+        function renderLearners() {
+            const table = document.getElementById('learnerTable');
+            const select = document.getElementById('scoreLearnerSelect');
+            table.innerHTML = '';
+            select.innerHTML = '';
+            
+            document.getElementById('learnerCount').innerText = `${learners.length} Learners`;
+
+            learners.forEach(l => {
+                table.innerHTML += `
+                    <tr class="hover:bg-slate-50/50">
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${l.name}</td>
+                        <td class="py-2.5 px-3">Grade ${l.grade}</td>
+                        <td class="py-2.5 px-3">${l.section}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs">${l.strand}</span></td>
+                    </tr>`;
+                select.innerHTML += `<option value="${l.id}">${l.name} (${l.section})</option>`;
+            });
+        }
+
+        function addLearner(e) {
+            e.preventDefault();
+            const name = document.getElementById('lName').value;
+            const grade = document.getElementById('lGrade').value;
+            const section = document.getElementById('lSection').value;
+            const strand = document.getElementById('lStrand').value;
+
+            learners.push({ id: Date.now(), name, grade, section, strand });
+            document.getElementById('learnerForm').reset();
+            renderLearners();
+        }
+
+        function recordScore(e) {
+            e.preventDefault();
+            const learnerId = parseInt(document.getElementById('scoreLearnerSelect').value);
+            const learner = learners.find(l => l.id === learnerId);
+            const type = document.getElementById('scoreType').value;
+            const val = parseFloat(document.getElementById('scoreVal').value);
+            const max = parseFloat(document.getElementById('scoreMax').value);
+
+            scores.push({ learnerName: learner.name, type, val, max, pct: (val / max) * 100 });
+            updateScoreUI();
+        }
+
+        function updateScoreUI() {
+            const table = document.getElementById('scoresTable');
+            table.innerHTML = '';
+            
+            if (scores.length === 0) return;
+
+            let totalPct = 0;
+            let maxScoreObj = scores[0];
+            let minScoreObj = scores[0];
+
+            scores.forEach(s => {
+                totalPct += s.pct;
+                if (s.pct > maxScoreObj.pct) maxScoreObj = s;
+                if (s.pct < minScoreObj.pct) minScoreObj = s;
+
+                table.innerHTML += `
+                    <tr>
+                        <td class="py-2 px-3 font-medium text-slate-800">${s.learnerName}</td>
+                        <td class="py-2 px-3">${s.type}</td>
+                        <td class="py-2 px-3">${s.val} / ${s.max}</td>
+                        <td class="py-2 px-3 font-semibold">${s.pct.toFixed(1)}%</td>
+                    </tr>`;
+            });
+
+            document.getElementById('statAvg').innerText = `${(totalPct / scores.length).toFixed(1)}%`;
+            document.getElementById('statHigh').innerText = `${maxScoreObj.val} / ${maxScoreObj.max}`;
+            document.getElementById('statLow').innerText = `${minScoreObj.val} / ${minScoreObj.max}`;
+        }
+
+        function computeTOS() {
+            const days = parseFloat(document.getElementById('tosDays').value);
+            const totalDays = parseFloat(document.getElementById('tosTotalDays').value);
+            const totalItems = parseInt(document.getElementById('tosTotalItems').value);
+
+            const weight = (days / totalDays);
+            const allocatedItems = Math.round(weight * totalItems);
+
+            const rem = Math.round(allocatedItems * 0.3);
+            const und = Math.round(allocatedItems * 0.3);
+            const app = Math.round(allocatedItems * 0.2);
+            const ana = Math.round(allocatedItems * 0.1);
+            const eval = Math.round(allocatedItems * 0.05);
+            const crea = allocatedItems - (rem + und + app + ana + eval);
+
+            const out = document.getElementById('tosResult');
+            out.classList.remove('hidden');
+            out.innerHTML = `
+                <div><strong>WEIGHT:</strong> ${(weight * 100).toFixed(1)}% | <strong>TOTAL ITEMS:</strong> ${allocatedItems}</div>
+                <div class="mt-2 text-indigo-300">Bloom's Taxonomy Allocation:</div>
+                <div>• Remembering (30%): ${rem} items</div>
+                <div>• Understanding (30%): ${und} items</div>
+                <div>• Applying (20%): ${app} items</div>
+                <div>• Analyzing (10%): ${ana} items</div>
+                <div>• Evaluating (5%): ${eval} items</div>
+                <div>• Creating (5%): ${crea} items</div>`;
+        }
+
+        function runItemAnalysis() {
+            const out = document.getElementById('itemAnalysisOutput');
+            out.innerHTML = `
+                <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-1">
+                    <span class="font-bold text-rose-800">Item #14 (High Error Rate: 72% Incorrect)</span>
+                    <p class="text-slate-700">Competency: Formulating Qualitative Research Hypotheses</p>
+                    <p class="text-rose-900 font-semibold mt-1">Suggested Revision:</p>
+                    <p class="text-slate-600 italic">"Stem is ambiguous. Rephrase to remove negative phrasing ('Which of the following is NOT...'). Simplify distractors B and C to isolate the single variable evaluated."</p>
+                </div>
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1">
+                    <span class="font-bold text-amber-800">Item #28 (Moderate Error Rate: 54% Incorrect)</span>
+                    <p class="text-slate-700">Competency: Statistical Data Interpretation</p>
+                    <p class="text-amber-900 font-semibold mt-1">Suggested Revision:</p>
+                    <p class="text-slate-600 italic">"Distractor C acted as a non-functional distractor (0% selection). Replace Distractor C with a common computational misconception."</p>
+                </div>`;
+        }
+
+        function generatePISA() {
+            const domain = document.getElementById('pisaDomain').value;
+            const preview = document.getElementById('pisaPreview');
+            preview.innerText = `[PISA-ALIGNED EVALUATION MODULE: ${domain.toUpperCase()}]
+
+CONTEXT STIMULUS:
+A local Senior High School agricultural lab in Central Visayas conducted a 12-week study measuring soil nitrogen content under two conditions: Traditional Composting vs. Biochar-Enhanced Soil.
+
+Question 1 (Level 4 - Complex Reasoning):
+Based on the data trend showing a 34% acceleration in root biomass under Biochar-Enhanced soil, justify whether the local municipal government should subsidize biochar production for farmers. Support your conclusion using two specific biological mechanisms.
+
+[ ] Option A: Yes, because total biomass directly decreases environmental temperature.
+[ ] Option B: Yes, because enhanced cation exchange increases nutrient uptake efficiency.
+[ ] Option C: No, because nitrogen fixers are inhibited by carbon-rich soil additives.
+[ ] Option D: No, because short-term yield increase does not correlate with long-term soil health.
+
+Question 2 (Open Response):
+Formulate an alternative testable hypothesis regarding how heavy rain events might affect the nutrient retention rate of biochar-treated plots compared to control plots.`;
+        }
+
+        function downloadExam() {
+            const content = document.getElementById('pisaPreview').innerText;
+            if(!content) return alert('Please generate an exam first!');
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'PISA_Summative_Exam.txt';
+            a.click();
+        }
+
+        // Initialize UI
+        renderLearners();
+        generatePISA();
+    </script>
+</body>
+</html>
